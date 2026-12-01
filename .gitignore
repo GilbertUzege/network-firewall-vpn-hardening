@@ -1,0 +1,21 @@
+# Secrets and raw exports - never commit
+*.key
+wg*.conf
+!vpn/wg0-client.conf.example
+config-*.xml
+!pfsense/config-sanitized.xml
+.google_authenticator
+*scratch*codes*
+
+# Logs can contain local details; reports (.dat/.txt/.csv/.md) are fine
+*.log
+
+# Tool downloads and backups created by the scripts
+windows/tools/
+windows/results/backup-*/
+*.sdb
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
