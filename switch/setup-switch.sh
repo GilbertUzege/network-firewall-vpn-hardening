@@ -87,7 +87,7 @@ show() {
     ip -br addr show dev "$BRIDGE.$MGMT_VLAN" 2>/dev/null || true
 }
 
-install() {
+do_install() {
     need_root
     [[ -f $CONF ]] || { default_conf > "$CONF"; echo "[+] Wrote $CONF (edit interface names if needed)"; }
     install -m 0755 "$0" "$SELF"
@@ -128,7 +128,7 @@ EOF
 }
 
 case "${1:-}" in
-    --install) install ;;
+    --install) do_install ;;
     --apply)   need_root; apply ;;
     --show)    show ;;
     *) sed -n '2,15p' "$0"; exit 1 ;;
