@@ -128,7 +128,7 @@ switch ($Stage) {
             VBox snapshot ubuntu-base take clean
         }
         $plan = @(
-            @{ Name = 'sw01';    Mem = 512  },
+            @{ Name = 'sw01';    Mem = 1024  },
             @{ Name = 'srv01';   Mem = 1536 },
             @{ Name = 'bastion'; Mem = 1024 }
         )

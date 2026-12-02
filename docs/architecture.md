@@ -103,7 +103,7 @@ sequenceDiagram
 | VM | vCPU | RAM | Disk | NICs |
 |---|---|---|---|---|
 | pfsense | 1 | 1 GB | 16 GB | NAT Network lab-wan, intnet lab-trunk (promiscuous allow-all) |
-| sw01 | 1 | 512 MB | 10 GB | lab-trunk + lab-mgmt + lab-users + lab-servers + lab-guest (all promiscuous allow-all) |
+| sw01 | 1 | 1 GB | 10 GB | lab-trunk + lab-mgmt + lab-users + lab-servers + lab-guest (all promiscuous allow-all) |
 | srv01 | 1 | 1.5 GB | 20 GB | lab-servers |
 | bastion | 1 | 1 GB | 10 GB | lab-mgmt |
 | win11 (reuse) | 2 | 4 GB | 64 GB | lab-users (lab-mgmt during setup) |
