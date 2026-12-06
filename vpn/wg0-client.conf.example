@@ -1,0 +1,18 @@
+# Example WireGuard client config (kali). Keys here are PLACEHOLDERS, never commit real keys.
+# Generated for real by vpn/new-peer.sh.
+
+[Interface]
+Address = 10.10.99.2/32
+# Private key is loaded from /etc/wireguard/wg0.key (mode 600) instead of being written here
+PostUp = wg set %i private-key /etc/wireguard/wg0.key
+DNS = 10.10.99.1
+
+[Peer]
+PublicKey = <pfSense tun_wg0 public key>
+Endpoint = <pfSense WAN IP, e.g. 10.0.2.4>:51820
+# Split tunnel: only what the VPN firewall rules permit
+#   10.10.99.1  pfSense (DNS + GUI with TOTP)
+#   10.10.10.10 bastion (SSH key + TOTP)
+#   10.10.30.10 srv01   (HTTPS app)
+AllowedIPs = 10.10.99.1/32, 10.10.10.10/32, 10.10.30.10/32
+PersistentKeepalive = 25
