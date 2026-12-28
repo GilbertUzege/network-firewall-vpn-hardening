@@ -1,12 +1,12 @@
 # Lynis compliance comparison: `srv01`
 
-Lynis 3.1.7 on Ubuntu 24.04. Before: 2026-12-24 23:32:43, after: 2026-12-25 00:16:47.
+Lynis 3.1.7 on Ubuntu 24.04. Before: 2026-12-24 23:32:43, after: 2026-12-28 04:58:11.
 
 | Metric | Before | After | Change |
 |---|---|---|---|
 | **Hardening index** | **61** | **81** | **+20** |
-| Warnings | 2 | 1 | -1 |
-| Suggestions | 35 | 25 | -10 |
+| Warnings | 2 | 0 | -2 |
+| Suggestions | 35 | 24 | -11 |
 | Tests executed | 262 | 270 | +8 |
 
 ## Warnings resolved (2)
@@ -16,17 +16,13 @@ Lynis 3.1.7 on Ubuntu 24.04. Before: 2026-12-24 23:32:43, after: 2026-12-25 00:1
 | [PKGS-7392](https://cisofy.com/lynis/controls/PKGS-7392/) | Found one or more vulnerable packages. |
 | [FIRE-4512](https://cisofy.com/lynis/controls/FIRE-4512/) | iptables module(s) loaded, but no rules active |
 
-## Warnings remaining (1)
+## Warnings remaining (0)
 
-| Test | Finding |
-|---|---|
-| [MAIL-8818](https://cisofy.com/lynis/controls/MAIL-8818/) | Found some information disclosure in SMTP banner (OS or software name) |
+_none_
 
-## New warnings (investigate) (1)
+## New warnings (investigate) (0)
 
-| Test | Finding |
-|---|---|
-| [MAIL-8818](https://cisofy.com/lynis/controls/MAIL-8818/) | Found some information disclosure in SMTP banner (OS or software name) |
+_none_
 
 ## Suggestions resolved (16)
 
@@ -49,7 +45,7 @@ Lynis 3.1.7 on Ubuntu 24.04. Before: 2026-12-24 23:32:43, after: 2026-12-25 00:1
 | [ACCT-9628](https://cisofy.com/lynis/controls/ACCT-9628/) | Enable auditd to collect audit information |
 | [FINT-4350](https://cisofy.com/lynis/controls/FINT-4350/) | Install a file integrity tool to monitor changes to critical and sensitive files |
 
-## Suggestions remaining (accepted risk or future work) (25)
+## Suggestions remaining (accepted risk or future work) (24)
 
 | Test | Finding |
 |---|---|
@@ -64,7 +60,6 @@ Lynis 3.1.7 on Ubuntu 24.04. Before: 2026-12-24 23:32:43, after: 2026-12-25 00:1
 | [PKGS-7370](https://cisofy.com/lynis/controls/PKGS-7370/) | Check debsums configuration and enable checking regularly via a cron job (CRON_CHECK in default file). |
 | [PKGS-7394](https://cisofy.com/lynis/controls/PKGS-7394/) | Install package apt-show-versions for patch management purposes |
 | [MAIL-8817](https://cisofy.com/lynis/controls/MAIL-8817/) | Found a configuration error in Postfix (/etc/postfix/main.cf) |
-| [MAIL-8818](https://cisofy.com/lynis/controls/MAIL-8818/) | You are advised to hide the mail_name (option: smtpd_banner) from your postfix configuration. Use postconf -e or change your main.cf file (/etc/postfix/main.cf) |
 | [FIRE-4513](https://cisofy.com/lynis/controls/FIRE-4513/) | Check iptables rules to see which rules are currently not used |
 | [HTTP-6710](https://cisofy.com/lynis/controls/HTTP-6710/) | Disable weak protocol in nginx configuration |
 | [SSH-7408](https://cisofy.com/lynis/controls/SSH-7408/) | Consider hardening SSH configuration (TCPKeepAlive (set YES to NO)) |
