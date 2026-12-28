@@ -1,0 +1,38 @@
+from,target,host,proto,port,expect,why
+mgmt,pfSense GUI,10.10.10.1,tcp,443,ALLOW,admins manage the firewall from MGMT
+mgmt,srv01 SSH,10.10.30.10,tcp,22,ALLOW,bastion administers servers
+mgmt,srv01 HTTPS,10.10.30.10,tcp,443,ALLOW,admins can check the app
+mgmt,internet HTTPS,example.com,tcp,443,ALLOW,updates
+mgmt,public DNS bypass,1.1.1.1,tcp,53,BLOCK,DNS must go through pfSense resolver
+users,srv01 HTTPS,10.10.30.10,tcp,443,ALLOW,business app
+users,srv01 HTTP,10.10.30.10,tcp,80,ALLOW,redirects to HTTPS
+users,srv01 SSH,10.10.30.10,tcp,22,BLOCK,users never administer servers
+users,bastion SSH,10.10.10.10,tcp,22,BLOCK,no access to MGMT
+users,pfSense GUI (own gateway),10.10.20.1,tcp,443,BLOCK,no admin surfaces from USERS
+users,pfSense GUI (MGMT),10.10.10.1,tcp,443,BLOCK,no admin surfaces from USERS
+users,guest gateway,10.10.40.1,tcp,443,BLOCK,no lateral movement
+users,internet HTTPS,example.com,tcp,443,ALLOW,browsing
+users,public DNS bypass,1.1.1.1,tcp,53,BLOCK,DNS must go through pfSense resolver
+servers,bastion SSH,10.10.10.10,tcp,22,BLOCK,servers never initiate to MGMT (anti-pivot)
+servers,pfSense GUI,10.10.30.1,tcp,443,BLOCK,no admin surfaces from SERVERS
+servers,pfSense GUI (MGMT),10.10.10.1,tcp,443,BLOCK,no admin surfaces from SERVERS
+servers,users gateway,10.10.20.1,tcp,443,BLOCK,no lateral movement
+servers,Ubuntu archive,archive.ubuntu.com,tcp,80,ALLOW,OS updates
+servers,internet HTTPS,example.com,tcp,443,ALLOW,OS updates
+servers,public DNS bypass,1.1.1.1,tcp,53,BLOCK,DNS must go through pfSense resolver
+servers,internet ICMP,8.8.8.8,icmp,-,BLOCK,only web ports outbound
+guest,srv01 HTTPS,10.10.30.10,tcp,443,BLOCK,guests are internet-only
+guest,bastion SSH,10.10.10.10,tcp,22,BLOCK,guests are internet-only
+guest,pfSense GUI (own gateway),10.10.40.1,tcp,443,BLOCK,no admin surfaces from GUEST
+guest,users gateway,10.10.20.1,tcp,443,BLOCK,guests are internet-only
+guest,internet HTTPS,example.com,tcp,443,ALLOW,guest internet
+vpn,bastion SSH,10.10.10.10,tcp,22,ALLOW,remote admin entry point (key + TOTP)
+vpn,srv01 HTTPS,10.10.30.10,tcp,443,ALLOW,remote business app
+vpn,pfSense GUI via tunnel,10.10.99.1,tcp,443,ALLOW,remote firewall admin (RADIUS TOTP)
+vpn,srv01 SSH direct,10.10.30.10,tcp,22,BLOCK,must go through bastion
+vpn,pfSense GUI (MGMT IP),10.10.10.1,tcp,443,BLOCK,not in policy
+vpn,users gateway,10.10.20.1,tcp,443,BLOCK,not in policy
+wan,pfSense WAN HTTPS,${WAN_IP},tcp,443,BLOCK,no admin GUI on WAN
+wan,pfSense WAN SSH,${WAN_IP},tcp,22,BLOCK,no SSH on WAN
+wan,pfSense WAN DNS,${WAN_IP},tcp,53,BLOCK,no services on WAN
+wan,srv01 without VPN,10.10.30.10,tcp,443,BLOCK,internal nets unreachable without VPN
