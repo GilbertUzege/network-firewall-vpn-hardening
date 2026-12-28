@@ -4,8 +4,7 @@
 
 ![pfSense](https://img.shields.io/badge/pfSense-CE%202.9-212121) ![WireGuard](https://img.shields.io/badge/WireGuard-VPN-88171A) ![VLANs](https://img.shields.io/badge/802.1Q-VLANs-0A66C2) ![CIS](https://img.shields.io/badge/CIS-Benchmarks-2E7D32) ![Lynis](https://img.shields.io/badge/Lynis-3.1.7-555)
 
-<!-- TODO: replace with your best screenshot, e.g. the rules overview or the architecture -->
-![Firewall rules](screenshots/06-rules-users.png)
+![Firewall rules](screenshots/06-pfsense-rules-users.png)
 
 ## What I did
 
@@ -16,17 +15,18 @@
 
 ## Results
 
-<!-- TODO: fill in with YOUR numbers from compliance/results, windows/results and tests/results -->
-
 | Check | Before | After |
 |---|---|---|
-| Lynis hardening index, srv01 (Ubuntu 24.04) | `<!-- TODO -->` | `<!-- TODO -->` |
-| Lynis hardening index, bastion | `<!-- TODO -->` | `<!-- TODO -->` |
-| Lynis warnings, srv01 | `<!-- TODO -->` | `<!-- TODO -->` |
-| HardeningKitty score, win11 (CIS Windows 11 list, 1–6) | `<!-- TODO -->` | `<!-- TODO -->` |
-| HardeningKitty checks passed | `<!-- TODO -->` | `<!-- TODO -->` |
-| Segmentation tests passed (all zones) | n/a | `<!-- TODO -->` / 37 |
-| Open TCP ports on WAN (Nmap, all 65,535) | n/a | `<!-- TODO: 0 -->` |
+| Lynis hardening index, srv01 (Ubuntu 24.04) | | 61 | **81** (+20) |
+| Lynis hardening index, bastion | 59 | **79** (+20) |
+| Lynis warnings, srv01 / bastion | 2 / 2 | **0 / 0** |
+| CIS controls applied by `Harden-Windows.ps1` (own script) | 23 / 110 | **110 / 110** |
+| HardeningKitty score, win11 (CIS Windows 11 list, 1–6) | 3.29 | **3.64** |
+| HardeningKitty checks passed | 165 / 647 (25.5%) | **235 / 647 (36.3%)** |
+| Segmentation tests passed (all zones) | n/a | **37 / 37** |
+| Open TCP ports on WAN (Nmap, all 65,535) | n/a | **0** |
+
+"HardeningKitty uses the CIS Enterprise list (647 checks), including domain- and Enterprise-only controls that don't apply to a standalone Windows 11 Pro VM; my script implements a 110-control Level 1 subset."
 
 Detailed reports: [`compliance/results/`](compliance/results/) · [`windows/results/`](windows/results/) · [`tests/results/`](tests/results/)
 
@@ -65,15 +65,13 @@ Full design: [`docs/architecture.md`](docs/architecture.md) · Rule set with rat
 
 ## Evidence
 
-<!-- TODO: add your screenshots here (file names are listed in docs/LAB-GUIDE.md) -->
-
 | | |
 |---|---|
-| ![VLAN switch table](screenshots/04-switch-vlan-table.png) | ![WireGuard tunnel](screenshots/08-wireguard-tunnel.png) |
+| ![VLAN switch table](screenshots/04-sw01-vlan-show.png) | ![WireGuard tunnel](screenshots/08-pfsense-wireguard-status.png) |
 | VLAN membership on the switch (trunk + access ports) | WireGuard handshake on pfSense |
-| ![Bastion TOTP](screenshots/09-bastion-totp-login.png) | ![Nmap WAN](screenshots/12-nmap-wan.png) |
+| ![Bastion TOTP](screenshots/09-bastion-mfa-login.png) | ![Nmap WAN](screenshots/12-nmap-wan.png) |
 | Key + TOTP login on the bastion | External scan: everything filtered |
-| ![Lynis after](screenshots/10-lynis-after-srv01.png) | ![HardeningKitty after](screenshots/11-hardeningkitty-after.png) |
+| ![Lynis after](screenshots/10-lynis-comparison-srv01.png) | ![HardeningKitty after](screenshots/11-hardeningkitty-comparison.png) |
 | Lynis after CIS hardening | HardeningKitty after CIS hardening |
 
 ## Tech stack
@@ -88,7 +86,7 @@ pfSense CE 2.9 · WireGuard · 802.1Q VLANs (Linux VLAN-aware bridge) · FreeRAD
 | `virtualbox/New-LabVMs.ps1` | Creates the networks and VMs and wires every NIC |
 | `switch/setup-switch.sh` | Turns an Ubuntu VM into an 802.1Q switch (trunk + access ports) |
 | `pfsense/sanitize_config.py` | Redacts secrets (password hashes, WireGuard keys, TOTP seeds) from the exported config |
-| `pfsense/config-sanitized.xml` | The pfSense configuration, secrets removed <!-- TODO: add after step 13 --> |
+| `pfsense/config-sanitized.xml` | The pfSense configuration, secrets removed |
 | `vpn/new-peer.sh` | Client-side WireGuard onboarding (private key never leaves the device) |
 | `bastion/setup-bastion-mfa.sh` | SSH key + TOTP on the jump host |
 | `linux/harden-ubuntu.sh` | CIS Ubuntu 24.04 L1 hardening, 15 sections, idempotent, with backups |
@@ -98,13 +96,28 @@ pfSense CE 2.9 · WireGuard · 802.1Q VLANs (Linux VLAN-aware bridge) · FreeRAD
 | `compliance/run-lynis.sh`, `lynis_compare.py` | Lynis runs and Markdown before/after report |
 | `tests/` | Expected-policy matrix and test runners (Bash + PowerShell) |
 
+## Accepted risks
+
+| Finding | Recommendation | Decision |
+|---|---|---|
+| Lynis FILE-6310 | Separate partitions for /home, /tmp, /var | Accepted in the lab (needs a reinstall); planned for production |
+| Lynis BOOT-5122 | GRUB bootloader password | Accepted: console only reachable via the hypervisor |
+| Lynis HRDN-7230 | Malware scanner | Future work (e.g. ClamAV) |
+| Lynis LOGG-2154 | Remote logging | Future work: forward logs to the SIEM |
+| HardeningKitty (remaining findings) | Enterprise/domain-only controls | Not applicable to a standalone Windows 11 Pro VM |
+| QUIC (UDP 443) blocked | Allow HTTP/3 | Accepted by design: clients fall back to TCP 443 |
+
 ## What I learned
 
-<!-- TODO: write 3-5 bullets in your own words. Prompts:
-     - Which segmentation test failed the first time, and why?
-     - Which Lynis / HardeningKitty finding did you accept as a risk, and why?
-     - What surprised you about WireGuard (silent port, cryptokey routing, no MFA)?
-     - What would you change for production (HA pair, central logging to the SIEM, 802.1X, IDS)? -->
+* **I learned that a test result is only evidence if you know where it ran.** Two of my segmentation "failures" were not firewall problems: I ran the SERVERS test on the bastion, and the GUEST test while the Windows VM was still on the USERS VLAN. The results matched the zone I was actually in, not the zone I meant to test. Since then I check the hostname or IP before every test, and the test scripts record both in each result file.
+
+* **I learned that time is a security dependency, not just a convenience.** After restoring VMs from saved state, every correct TOTP code was rejected and `git pull` failed with a TLS certificate error, because the VMs' clocks were days behind. chrony only steps the clock at startup by default, so I diagnosed it with `date -u` and `chronyc tracking`, fixed it with `chronyc makestep`, and made it permanent with `makestep 1 -1`. Earlier, `tcpdump -v` showed pfSense itself replying with "clock unsynchronized", which is why chrony correctly refused its time.
+
+* **I learned that default-deny logging is one of the best debugging tools.** The firewall log showed traffic I had not planned for: three hosts trying to reach Ubuntu's internet NTP servers instead of pfSense, and Windows trying QUIC (UDP 443). Without logged blocks, these would have failed silently. The same log gave me proof that the anti-pivot rule works: srv01's SSH attempts to the bastion were blocked and recorded.
+
+* **I learned that the firewall, not the client, has to enforce the policy.** My VPN client only routes three addresses into the tunnel, so a blocked destination could pass simply because the client never sends traffic there. I widened the client's AllowedIPs to the whole lab (10.10.0.0/16) and re-ran the tests: all 6 still passed, which proves pfSense blocks out-of-policy access even if a user changes their own config.
+
+* **I learned to report security numbers honestly.** My Windows script shows 110/110 controls applied, but that only measures the controls I chose. The independent HardeningKitty audit uses the full CIS list of 647 checks, including Enterprise- and domain-only settings, and improved from 165 to 235 passed (25.5% to 36.3%). Both numbers are true; presenting only the first one would overstate the result.
 
 ## Next steps
 
